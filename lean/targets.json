@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-215043-0EA4-NepomechieRavehQutritDickePruning",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every integer $n\\ge 2$ and every triple $\\mathbf{k}=(k_0,k_1,k_2)$ of nonnegative integers with $k_0+k_1+k_2=n$, does the pruned circuit of Eqs. (4.24)–(4.28) prepare the corresponding $n$-qutrit Dicke state from the sorted computational basis state? In the gate order specified below, the conjectured identity is\n$$U_n(\\mathbf{k})\\lvert e(\\mathbf{k})\\rangle=\\lvert D^n(\\mathbf{k})\\rangle.$$",
+          "title": "Nepomechie–Raveh’s qutrit Dicke state circuit-pruning conjecture",
+          "value": "The proposed ranges reduce the gate count for a fixed occupation. Their correctness determines whether that smaller circuit can prepare every qutrit Dicke state."
+        },
+        "zh": {
+          "statement": "对于每个整数 $n\\ge 2$ 和每组满足 $k_0+k_1+k_2=n$ 的非负整数 $\\mathbf{k}=(k_0,k_1,k_2)$，式 (4.24)–(4.28) 的剪枝电路能否由按字母排序的计算基态制备对应的 $n$ 个三能级量子系统的 Dicke 态？按下述门顺序，猜想等式为\n$$U_n(\\mathbf{k})\\lvert e(\\mathbf{k})\\rangle=\\lvert D^n(\\mathbf{k})\\rangle.$$",
+          "title": "Nepomechie–Raveh 三能级 Dicke 态制备电路剪枝猜想",
+          "value": "所提范围能减少固定占据数时的用门数量。其正确性决定了精简后的电路能否制备每一种三能级 Dicke 态。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Rafael I. Nepomechie",
+          "David Raveh"
+        ],
+        "locator": "arXiv:2301.04989v4, §4.5 “Simplifying the circuit,” printed p. 13 (PDF p. 14). The preparation identity precedes Eq. (4.24). The conjectured pruning ranges and piecewise cutoff are Eqs. (4.26)–(4.28), with the block product in Eq. (4.25).",
+        "path": "README.md",
+        "prior_credit": "Nepomechie and Raveh proposed these pruning ranges experimentally in §4.5. TrureTuring’s fixed result refutes the universal preparation identity in the displayed gate order at n = 5 and occupation (1, 3, 1).",
+        "revision": "3daeef69319b03d34e81a54a4cd7a242c8b613b8",
+        "sha256": "d0b84aba9b3e104073203b080a04814bacd5f5ea7f5753a8d9ebec643c4b4d70"
+      },
+      "state": "preparing",
+      "target_digest": "32b96ac28a8f758ed56879eced0b7709db571202173de4c0d56568ef1fb0c5a1"
+    }
+  }
 }
