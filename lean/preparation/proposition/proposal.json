@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every integer $n\\ge 2$ and every triple $\\mathbf{k}=(k_0,k_1,k_2)$ of nonnegative integers with $k_0+k_1+k_2=n$",
+      "id": "occupation-domain",
+      "lean_fragment": "  ∀ n : ℕ, 2 ≤ n → ∀ k₀ k₁ k₂ : ℕ, k₀ + k₁ + k₂ = n →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The input is $\\lvert e(\\mathbf{k})\\rangle=\\lvert 0\\rangle^{\\otimes k_0}\\otimes\\lvert 1\\rangle^{\\otimes k_1}\\otimes\\lvert 2\\rangle^{\\otimes k_2}$.",
+      "id": "sorted-input",
+      "lean_fragment": "  fun w => if w.val < k 2 then 2 else if w.val < k 1 + k 2 then 1 else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The target has amplitude $1/\\sqrt{n!/(k_0!\\,k_1!\\,k_2!)}$ at each basis word of occupation $\\mathbf{k}$, and zero elsewhere.",
+      "id": "normalized-output",
+      "lean_fragment": "  fun t => if ∀ s, ((List.ofFn t : List (Fin 3)) : Multiset (Fin 3)).count s = k s\n    then 1 / Real.sqrt ((n.factorial / ((k 0).factorial * (k 1).factorial *\n      (k 2).factorial) : ℕ) : ℝ) else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The circuit applies blocks $W_m(\\mathbf{k})$ in time order $m=n,n-1,\\ldots,2$, each on the leftmost $m$ qutrits. A block applies the retained $\\mathrm{I}_{m,l}$ gates first in increasing $l$, then the retained $\\mathrm{II}_{m,a,b}$ gates in increasing $b$ and, for each $b$, in increasing $a$.",
+      "id": "block-composition",
+      "lean_fragment": "  qutritDickePrunedTildeTilde n m k (qutritDickePrunedTilde n m k f)\n\n/-- The largest register block acts first. -/\nnoncomputable def qutritDickePrunedU (n : ℕ) (k : QutritDickeOccupation)\n    (f : QutritDickeState n) : QutritDickeState n :=\n  (List.Ico 2 (n + 1)).reverse.foldl (fun g m => qutritDickePrunedW n m k g) f",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Put $l_1=k_1+k_2$ and $l_2=k_2$. Set $\\widetilde k=k_2$ if $k_0=0$ and $\\widetilde k=\\max(k_1,k_2)$ if $k_0>0$. The circuit applies blocks $W_m(\\mathbf{k})$ in time order $m=n,n-1,\\ldots,2$, each on the leftmost $m$ qutrits. A block applies the retained $\\mathrm{I}_{m,l}$ gates first in increasing $l$, then the retained $\\mathrm{II}_{m,a,b}$ gates in increasing $b$ and, for each $b$, in increasing $a$. The inclusive ranges are\n$$\\begin{aligned}\n\\max(\\widetilde k+m-n,1)&\\le l\\le \\min(\\widetilde k,m-1),\\\\\n\\max(l_2+m-n,1)&\\le b\\le \\min(l_2,m-2),\\\\\n\\max(l_1+m-n,b+1)&\\le a\\le \\min(l_1,m-1).\n\\end{aligned}$$\nAn empty range contributes the identity.",
+      "id": "pruning-cutoffs-and-ranges",
+      "lean_fragment": "noncomputable def qutritDickePrunedTilde (n m : ℕ) (k : QutritDickeOccupation)\n    (f : QutritDickeState n) : QutritDickeState n :=\n  let kt := if k 0 = 0 then k 2 else max (k 1) (k 2)\n  (List.Ico (max (kt + m - n) 1) (min kt (m - 1) + 1)).foldl\n    (fun g l => qutritDickeI n m l g) f\n\nnoncomputable def qutritDickePrunedTildeTilde (n m : ℕ) (k : QutritDickeOccupation)\n    (f : QutritDickeState n) : QutritDickeState n :=\n  let l₁ := k 1 + k 2\n  let l₂ := k 2\n  (List.Ico (max (l₂ + m - n) 1) (min l₂ (m - 2) + 1)).foldl\n    (fun g b => (List.Ico (max (l₁ + m - n) (b + 1)) (min l₁ (m - 1) + 1)).foldl\n      (fun h a => qutritDickeII n m a b h) g) f",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The gates are those of §4.2, Eq. (4.8) and Figs. 3–5, and §4.3, Eq. (4.14) and Figs. 6–9. Within $\\mathrm{I}_{m,l}$ the $V$ gates act on the pairs $(0,1),(0,2),(1,2)$ in that time order, as displayed in Eq. (4.8).",
+      "id": "elementary-gates",
+      "lean_fragment": "def qutritDickeControlsHold {n : ℕ} (controls : List (ℕ × Fin 3)) (t : Fin n → Fin 3) : Bool :=\n  controls.all (fun p => decide (p.1 < n) && decide (qutritDickeWire t p.1 = p.2))\n\n/-- Controlled exchange, acting by the inverse basis permutation. -/\ndef qutritDickeControlledX {n : ℕ} (target : ℕ) (controls : List (ℕ × Fin 3))\n    (i j : Fin 3) (f : QutritDickeState n) : QutritDickeState n :=\n  fun t => if qutritDickeControlsHold controls t then\n    f (qutritDickePut t target (Equiv.swap i j (qutritDickeWire t target))) else f t\n\n/-- The real rotation has rows `(c,-s)` and `(s,c)` in the `(i,j)` subspace. -/\nnoncomputable def qutritDickeControlledR {n : ℕ} (target : ℕ) (controls : List (ℕ × Fin 3))\n    (i j : Fin 3) (c s : ℝ) (f : QutritDickeState n) : QutritDickeState n :=\n  fun t => if qutritDickeControlsHold controls t then\n    if qutritDickeWire t target = i then c * f t - s * f (qutritDickePut t target j)\n    else if qutritDickeWire t target = j then s * f (qutritDickePut t target i) + c * f t\n    else f t\n  else f t\n\n/-- The three elementary operations in the paper's `V` circuit, in time order. -/\nnoncomputable def qutritDickeV (n m l : ℕ) (i j : Fin 3)\n    (f : QutritDickeState n) : QutritDickeState n :=\n  let off := n - m\n  let x := qutritDickeControlledX (off + l) [(off, j)] i j\n  let cs := [(off + l, j)] ++\n    (if 2 ≤ l then [(off + (l - 1), j)] else []) ++\n    (if 0 < i.val ∧ l ≤ m - 2 then [(off + (m - 1), i)] else [])\n  x (qutritDickeControlledR off cs i j (Real.sqrt ((l : ℝ) / m))\n    (-Real.sqrt (1 - (l : ℝ) / m)) (x f))\n\nnoncomputable def qutritDickeI (n m l : ℕ) (f : QutritDickeState n) : QutritDickeState n :=\n  qutritDickeV n m l 1 2 (qutritDickeV n m l 0 2 (qutritDickeV n m l 0 1 f))\n\n/-- Both rotations use the common controls, including their boundary omissions. -/\nnoncomputable def qutritDickeII (n m l₁ l₂ : ℕ)\n    (f : QutritDickeState n) : QutritDickeState n :=\n  let off := n - m\n  let x := qutritDickeControlledX (off + l₂) [(off, 2)] 1 2\n  let y := qutritDickeControlledX (off + l₁) [(off, 1)] 0 1\n  let cs := [(off + l₂, 2)] ++\n    (if 2 ≤ l₂ then [(off + (l₂ - 1), 2)] else []) ++\n    (if l₂ < l₁ - 1 then [(off + (l₁ - 1), 1)] else [])\n  let r₁ := qutritDickeControlledR off ((off + l₁, 0) :: cs) 1 2\n    (Real.sqrt ((l₂ : ℝ) / m)) (-Real.sqrt (1 - (l₂ : ℝ) / m))\n  let r₂ := qutritDickeControlledR off ((off + l₁, 1) :: cs) 0 1\n    (Real.sqrt (((l₁ - l₂ : ℕ) : ℝ) / (m - l₂ : ℕ)))\n    (-Real.sqrt (1 - ((l₁ - l₂ : ℕ) : ℝ) / (m - l₂ : ℕ)))\n  y (r₂ (y (x (r₁ (x f)))))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$U_n(\\mathbf{k})\\lvert e(\\mathbf{k})\\rangle=\\lvert D^n(\\mathbf{k})\\rangle.$$",
+      "id": "preparation-identity",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n → ∀ k₀ k₁ k₂ : ℕ, k₀ + k₁ + k₂ = n →\n    qutritDickePrunedU n ![k₀, k₁, k₂]\n      (Pi.single (qutritDickeInitialWord n ![k₀, k₁, k₂]) (1 : ℝ)) =\n      qutritDickeAmplitude n ![k₀, k₁, k₂]",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-3daeef69319b03d34e81a54a4cd7a242c8b613b8",
+  "reading": {
+    "en": {
+      "contribution": "The target records the exact preparation identity for the pruned circuit in the displayed gate order, for every register size and occupation in scope.",
+      "credit": "Rafael I. Nepomechie and David Raveh proposed the experimental pruning ranges in §4.5. TrureTuring supplied the later refutation at its fixed declaration.",
+      "motivation": "The proposed occupation-dependent gate ranges aim to reduce the cost of preparing qutrit Dicke states from sorted computational basis states.",
+      "statement": "For every integer $n\\ge 2$ and every triple $\\mathbf{k}=(k_0,k_1,k_2)$ of nonnegative integers with $k_0+k_1+k_2=n$, does the pruned circuit of Eqs. (4.24)–(4.28) prepare the corresponding $n$-qutrit Dicke state from the sorted computational basis state? In the gate order specified below, the conjectured identity is\n$$U_n(\\mathbf{k})\\lvert e(\\mathbf{k})\\rangle=\\lvert D^n(\\mathbf{k})\\rangle.$$",
+      "title": "Nepomechie–Raveh’s qutrit Dicke state circuit-pruning conjecture"
+    },
+    "zh": {
+      "contribution": "将论文所示门顺序下的剪枝电路制备等式写成 Lean 命题，覆盖每个允许的长度和每组三个非负占据数。",
+      "credit": "Rafael I. Nepomechie 与 David Raveh 在第 4.5 节凭实验提出剪枝范围。固定版本的 TrureTuring 声明给出后续否证。",
+      "motivation": "作者希望针对固定占据数删去冗余门，从而减少由排序计算基态制备三能级 Dicke 态的电路开销。",
+      "statement": "对于每个整数 $n\\ge 2$ 和每组满足 $k_0+k_1+k_2=n$ 的非负整数 $\\mathbf{k}=(k_0,k_1,k_2)$，式 (4.24)–(4.28) 的剪枝电路能否由按字母排序的计算基态制备对应的 $n$ 个三能级量子系统的 Dicke 态？按下述门顺序，猜想等式为\n$$U_n(\\mathbf{k})\\lvert e(\\mathbf{k})\\rangle=\\lvert D^n(\\mathbf{k})\\rangle.$$",
+      "title": "Nepomechie–Raveh 三能级 Dicke 态制备电路剪枝猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-215043-0EA4-NepomechieRavehQutritDickePruning",
+  "review_scope": {
+    "boundary_cases": "Empty ranges give the identity, zero counts give empty tensor factors, and the retained gate ranges ensure positive denominators and valid wire labels. The last block has m = 2.",
+    "correspondence": {
+      "conclusion": "The specified pruned circuit acting on the sorted unit basis input equals the normalized Dicke state as a function of all basis words.",
+      "correspondence": "Fin n → Fin 3 uses the paper’s right-to-left wire numbers. Range folds apply the paper’s ordered products, and the amplitude functions encode exact real coordinates.",
+      "definitions": "Eqs. (1.2)–(1.5), (2.5), (4.8), (4.10), (4.14), (4.16)–(4.17), and Figures 3–9 define the states, gates and order used by the frozen functions.",
+      "hypotheses": "The register has n ≥ 2 qutrits and the three nonnegative occupations sum to n. The gates act on the allowed inclusive index intervals.",
+      "reviewer": "site-review-yES2yXougCwu7GEbTEoATaOz1vPIFlxfehbcikxc0M0",
+      "scope": "The target fixes the displayed pair and index order and the precise qutrit pruning ranges in §4.5. The source authors are credited for the conjecture and TrureTuring for the refutation.",
+      "source_statement": "The preparation identity immediately before Eq. (4.24) uses the occupation-dependent circuit of Eqs. (4.24)–(4.28) in arXiv:2301.04989v4 §4.5."
+    },
+    "dependencies": "The frozen target imports Mathlib for finite words, permutations, multisets, interval folds, factorials and square roots. The proof citation separately imports the fixed TrureTuring result.",
+    "domains": "The state is a real function on length-n words over three letters, and the occupations are natural counts. All amplitudes in the paper’s chosen identity are real.",
+    "nonvacuity": "Admissible tuples exist for every n ≥ 2, and the sorted word realizes their counts. In particular n = 5 with occupation (1,3,1) lies in the quantified domain.",
+    "preparer": "site-publication-3daeef69319b03d34e81a54a4cd7a242c8b613b8",
+    "reviewer": "site-review-yES2yXougCwu7GEbTEoATaOz1vPIFlxfehbcikxc0M0",
+    "source_sha256": "d0b84aba9b3e104073203b080a04814bacd5f5ea7f5753a8d9ebec643c4b4d70",
+    "target_digest": "32b96ac28a8f758ed56879eced0b7709db571202173de4c0d56568ef1fb0c5a1"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Rafael I. Nepomechie",
+      "David Raveh"
+    ],
+    "locator": "arXiv:2301.04989v4, §4.5 “Simplifying the circuit,” printed p. 13 (PDF p. 14). The preparation identity precedes Eq. (4.24). The conjectured pruning ranges and piecewise cutoff are Eqs. (4.26)–(4.28), with the block product in Eq. (4.25).",
+    "path": "README.md",
+    "prior_credit": "Nepomechie and Raveh proposed these pruning ranges experimentally in §4.5. TrureTuring’s fixed result refutes the universal preparation identity in the displayed gate order at n = 5 and occupation (1, 3, 1).",
+    "revision": "3daeef69319b03d34e81a54a4cd7a242c8b613b8",
+    "sha256": "d0b84aba9b3e104073203b080a04814bacd5f5ea7f5753a8d9ebec643c4b4d70"
+  },
+  "source_digest": "d0b84aba9b3e104073203b080a04814bacd5f5ea7f5753a8d9ebec643c4b4d70",
+  "sources": {
+    "README.md": {
+      "sha256": "d0b84aba9b3e104073203b080a04814bacd5f5ea7f5753a8d9ebec643c4b4d70"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/- Circuit definitions adapted from TrureTuring at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.\n   Source file: D5/S3/Quantum/PureState/QutritDickePruningRefutation.lean\n   The real amplitude function uses words indexed right to left. -/\n\nabbrev QutritDickeState (n : ℕ) := (Fin n → Fin 3) → ℝ\nabbrev QutritDickeOccupation := Fin 3 → ℕ\n\n/-- Wire numbers increase from right to left. Out-of-register reads are zero. -/\ndef qutritDickeWire {n : ℕ} (t : Fin n → Fin 3) (r : ℕ) : Fin 3 :=\n  if h : r < n then t ⟨r, h⟩ else 0\n\n/-- An out-of-register update acts as the identity. -/\ndef qutritDickePut {n : ℕ} (t : Fin n → Fin 3) (r : ℕ) (a : Fin 3) : Fin n → Fin 3 :=\n  if h : r < n then Function.update t ⟨r, h⟩ a else t\n\ndef qutritDickeControlsHold {n : ℕ} (controls : List (ℕ × Fin 3)) (t : Fin n → Fin 3) : Bool :=\n  controls.all (fun p => decide (p.1 < n) && decide (qutritDickeWire t p.1 = p.2))\n\n/-- Controlled exchange, acting by the inverse basis permutation. -/\ndef qutritDickeControlledX {n : ℕ} (target : ℕ) (controls : List (ℕ × Fin 3))\n    (i j : Fin 3) (f : QutritDickeState n) : QutritDickeState n :=\n  fun t => if qutritDickeControlsHold controls t then\n    f (qutritDickePut t target (Equiv.swap i j (qutritDickeWire t target))) else f t\n\n/-- The real rotation has rows `(c,-s)` and `(s,c)` in the `(i,j)` subspace. -/\nnoncomputable def qutritDickeControlledR {n : ℕ} (target : ℕ) (controls : List (ℕ × Fin 3))\n    (i j : Fin 3) (c s : ℝ) (f : QutritDickeState n) : QutritDickeState n :=\n  fun t => if qutritDickeControlsHold controls t then\n    if qutritDickeWire t target = i then c * f t - s * f (qutritDickePut t target j)\n    else if qutritDickeWire t target = j then s * f (qutritDickePut t target i) + c * f t\n    else f t\n  else f t\n\n/-- The three elementary operations in the paper's `V` circuit, in time order. -/\nnoncomputable def qutritDickeV (n m l : ℕ) (i j : Fin 3)\n    (f : QutritDickeState n) : QutritDickeState n :=\n  let off := n - m\n  let x := qutritDickeControlledX (off + l) [(off, j)] i j\n  let cs := [(off + l, j)] ++\n    (if 2 ≤ l then [(off + (l - 1), j)] else []) ++\n    (if 0 < i.val ∧ l ≤ m - 2 then [(off + (m - 1), i)] else [])\n  x (qutritDickeControlledR off cs i j (Real.sqrt ((l : ℝ) / m))\n    (-Real.sqrt (1 - (l : ℝ) / m)) (x f))\n\nnoncomputable def qutritDickeI (n m l : ℕ) (f : QutritDickeState n) : QutritDickeState n :=\n  qutritDickeV n m l 1 2 (qutritDickeV n m l 0 2 (qutritDickeV n m l 0 1 f))\n\n/-- Both rotations use the common controls, including their boundary omissions. -/\nnoncomputable def qutritDickeII (n m l₁ l₂ : ℕ)\n    (f : QutritDickeState n) : QutritDickeState n :=\n  let off := n - m\n  let x := qutritDickeControlledX (off + l₂) [(off, 2)] 1 2\n  let y := qutritDickeControlledX (off + l₁) [(off, 1)] 0 1\n  let cs := [(off + l₂, 2)] ++\n    (if 2 ≤ l₂ then [(off + (l₂ - 1), 2)] else []) ++\n    (if l₂ < l₁ - 1 then [(off + (l₁ - 1), 1)] else [])\n  let r₁ := qutritDickeControlledR off ((off + l₁, 0) :: cs) 1 2\n    (Real.sqrt ((l₂ : ℝ) / m)) (-Real.sqrt (1 - (l₂ : ℝ) / m))\n  let r₂ := qutritDickeControlledR off ((off + l₁, 1) :: cs) 0 1\n    (Real.sqrt (((l₁ - l₂ : ℕ) : ℝ) / (m - l₂ : ℕ)))\n    (-Real.sqrt (1 - ((l₁ - l₂ : ℕ) : ℝ) / (m - l₂ : ℕ)))\n  y (r₂ (y (x (r₁ (x f)))))\n\nnoncomputable def qutritDickePrunedTilde (n m : ℕ) (k : QutritDickeOccupation)\n    (f : QutritDickeState n) : QutritDickeState n :=\n  let kt := if k 0 = 0 then k 2 else max (k 1) (k 2)\n  (List.Ico (max (kt + m - n) 1) (min kt (m - 1) + 1)).foldl\n    (fun g l => qutritDickeI n m l g) f\n\nnoncomputable def qutritDickePrunedTildeTilde (n m : ℕ) (k : QutritDickeOccupation)\n    (f : QutritDickeState n) : QutritDickeState n :=\n  let l₁ := k 1 + k 2\n  let l₂ := k 2\n  (List.Ico (max (l₂ + m - n) 1) (min l₂ (m - 2) + 1)).foldl\n    (fun g b => (List.Ico (max (l₁ + m - n) (b + 1)) (min l₁ (m - 1) + 1)).foldl\n      (fun h a => qutritDickeII n m a b h) g) f\n\nnoncomputable def qutritDickePrunedW (n m : ℕ) (k : QutritDickeOccupation)\n    (f : QutritDickeState n) : QutritDickeState n :=\n  qutritDickePrunedTildeTilde n m k (qutritDickePrunedTilde n m k f)\n\n/-- The largest register block acts first. -/\nnoncomputable def qutritDickePrunedU (n : ℕ) (k : QutritDickeOccupation)\n    (f : QutritDickeState n) : QutritDickeState n :=\n  (List.Ico 2 (n + 1)).reverse.foldl (fun g m => qutritDickePrunedW n m k g) f\n\ndef qutritDickeInitialWord (n : ℕ) (k : QutritDickeOccupation) : Fin n → Fin 3 :=\n  fun w => if w.val < k 2 then 2 else if w.val < k 1 + k 2 then 1 else 0\n\n/-- The normalized Dicke amplitudes have support on words of the given occupation. -/\nnoncomputable def qutritDickeAmplitude (n : ℕ) (k : QutritDickeOccupation) : QutritDickeState n :=\n  fun t => if ∀ s, ((List.ofFn t : List (Fin 3)) : Multiset (Fin 3)).count s = k s\n    then 1 / Real.sqrt ((n.factorial / ((k 0).factorial * (k 1).factorial *\n      (k 2).factorial) : ℕ) : ℝ) else 0\n\n/-- Nepomechie and Raveh, arXiv:2301.04989v4, (4.24)–(4.28), with the displayed gate order. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n → ∀ k₀ k₁ k₂ : ℕ, k₀ + k₁ + k₂ = n →\n    qutritDickePrunedU n ![k₀, k₁, k₂]\n      (Pi.single (qutritDickeInitialWord n ![k₀, k₁, k₂]) (1 : ℝ)) =\n      qutritDickeAmplitude n ![k₀, k₁, k₂]\n",
+    "state": "preparing",
+    "target_digest": "32b96ac28a8f758ed56879eced0b7709db571202173de4c0d56568ef1fb0c5a1"
+  },
+  "target_id": "proposition"
+}
