@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The proposition includes n = 2, entries equal to zero and homogeneous occupations. The explicit lower bound excludes n = 0 and n = 1.",
+      "clause": "occupation-domain",
+      "conclusion": "For every admissible tuple the following equality of state amplitudes is required.",
+      "definitions": "A qutrit word has alphabet Fin 3, and vector notation assigns counts to labels 0, 1 and 2 in that order.",
+      "dependencies": "The domain is the d = 3 specialization of Eq. (1.2) and the m = 2 through n circuit construction in §4.5.",
+      "hypotheses": "The implications impose the register lower bound and exactly the occupation sum. Each count is automatically at most n.",
+      "nonvacuity": "The assumptions hold, for example, for n = 2 with occupation (1, 1, 0), and for the five-wire witness.",
+      "quantifiers": "The proposition quantifies over every natural register length and all three natural occupation counts independently, subject to their sum.",
+      "scope_and_credit": "The quantifier scope follows the authors’ fixed-occupation construction for each occupation and retains the authors’ original conjecture.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If a count is zero its block is empty. A zero at either threshold gives the corresponding empty segment without changing tensor order.",
+      "clause": "sorted-input",
+      "conclusion": "Pi.single in the target loads unit amplitude at that sorted word and zero at every other word.",
+      "definitions": "Wire 0 is the rightmost wire. The two thresholds place k₂ twos, then k₁ ones, and then the remaining zeros when read from right to left.",
+      "dependencies": "Eq. (1.4) gives the tensor order, Eq. (4.19) specializes it, and Appendix A numbers wires from the right.",
+      "hypotheses": "The occupation sum makes the number of remaining positions exactly k₀, which justifies using k₁ and k₂ as the only thresholds.",
+      "nonvacuity": "For n = 2 and occupation (1, 1, 0), the construction produces the printed word 01 with wire-order values 1 and 0.",
+      "quantifiers": "The sorted basis input is constructed for every admissible occupation, with one coordinate for each wire in Fin n.",
+      "scope_and_credit": "The basis-state preparation uses the authors’ sorted input with the usual exact unit coefficient.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero occupations contribute factorial zero equal to one. A homogeneous sector has one word and its coefficient is one.",
+      "clause": "normalized-output",
+      "conclusion": "Every word of the stated occupation has the common normalized coefficient, and all other words have coefficient zero.",
+      "definitions": "The multiset of List.ofFn t supplies the word multiplicities, and the inverse square root of the multinomial supplies the common positive coefficient.",
+      "dependencies": "Eqs. (1.3) and (1.5) supply the support and factorial quotient. The finite sum of basis states is represented by its coordinates.",
+      "hypotheses": "The occupation sum implies the natural factorial quotient is the positive integer multinomial coefficient before its coercion to the reals.",
+      "nonvacuity": "The corresponding sector always contains the sorted input word, so the normalization describes a nonempty sector.",
+      "quantifiers": "The support test compares each of the three letter multiplicities for every basis word of length n.",
+      "scope_and_credit": "The authors define the Dicke target in Eqs. (1.3) and (1.5). The same exact normalization is used in the restated identity.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 2 exactly one W block is present. An empty factor list acts by the fold seed and leaves the input unchanged.",
+      "clause": "block-composition",
+      "conclusion": "The resulting operator has the composition in Eqs. (4.24) and (4.25), with the rightmost function call acting first.",
+      "definitions": "The reversed Ico fold applies W_n first. The offset n − m in the elementary gates embeds W_m on the leftmost m wires.",
+      "dependencies": "The product direction follows Eqs. (2.4)–(2.5) and (4.24)–(4.25), with the factor-level orders fixed by Eqs. (4.26) and (4.27).",
+      "hypotheses": "Each block length lies between 2 and n, so its ambient offset and all retained local wire labels are valid.",
+      "nonvacuity": "For n = 3 the block sequence is W₃ then W₂, so the ambient embedding and order both have concrete instances.",
+      "quantifiers": "For every n the block index runs through all m from n down to 2. Inside each block the I product precedes the II product.",
+      "scope_and_credit": "The authors give this block composition in §4.5 for their fixed-occupation simplified circuit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When an upper endpoint lies below its lower endpoint the list is empty. In particular m = 2 admits no II factor.",
+      "clause": "pruning-cutoffs-and-ranges",
+      "conclusion": "List.Ico encodes each inclusive upper bound by adding one, and foldl gives precisely the prescribed time order.",
+      "definitions": "The global cutoffs use l₁ = k₁ + k₂ and l₂ = k₂. The piecewise cutoff equals k₂ at k₀ = 0 and max(k₁,k₂) for positive k₀.",
+      "dependencies": "Eq. (4.10) defines the occupation coordinates, and Eqs. (4.26)–(4.28) supply the bounds, nesting and piecewise cutoff.",
+      "hypotheses": "Within 2 ≤ m ≤ n the I lower bound is at least 1, and the II lower bound for a is at least b + 1. These maxima absorb saturation of natural subtraction.",
+      "nonvacuity": "The ranges can retain gates. For n = m = 3 and occupation (1,1,1), the I range retains l = 1 and the II range retains (a,b) = (2,1).",
+      "quantifiers": "Each retained l is visited in increasing order. Each retained b is visited in increasing order with an independent increasing a loop for that b.",
+      "scope_and_credit": "The authors explicitly conjecture these formulas in §4.5 and say that the ranges were obtained by experimentation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The omitted predecessor and final-wire controls agree with Figures 4–5 and 7–9, including l = 1, l = m−1, b = 1 and a = b + 1.",
+      "clause": "elementary-gates",
+      "conclusion": "I uses the V pairs (0,1), (0,2), (1,2) in time order. II implements the two controlled rotation stages in the order drawn in Figures 6–9.",
+      "definitions": "The exchanges are conditional swaps. The real rotations use rows (c,−s) and (s,c), with the negative sine determined by the paper’s angle convention.",
+      "dependencies": "Eq. (3.3), Eqs. (4.2)–(4.4), Eq. (4.14) and Appendix A specify the matrices and real coefficients used in Figures 3–9.",
+      "hypotheses": "The gate intervals imply 1 ≤ l ≤ m−1 and 1 ≤ b < a ≤ m−1, so every active wire lies in the register and the II denominators are positive.",
+      "nonvacuity": "For m = 2 the V gate uses its two-wire boundary circuit. For a retained II gate with (m,a,b) = (3,2,1) the controls specialize to Figure 7.",
+      "quantifiers": "The I decomposition is applied at each retained (m,l), and the II circuit at each retained (m,a,b). The order here is the displayed one.",
+      "scope_and_credit": "The circuit follows the authors’ diagrams and fixes the pair order displayed in Eq. (4.8). The paper permits other pair orders in its unpruned construction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality includes the zero coefficients outside the sector and all allowed occupations with vanishing components.",
+      "clause": "preparation-identity",
+      "conclusion": "The target is the positive preparation equality on amplitude functions. A counterexample to one coordinate yields its negation.",
+      "definitions": "The left-hand side evaluates the pruned circuit at the sorted unit basis state. The right-hand side supplies the normalized Dicke amplitudes.",
+      "dependencies": "The identity before Eq. (4.24) and its circuit definition through Eq. (4.28) determine the target. The fixed TrureTuring claim uses the same operations.",
+      "hypotheses": "The only outer assumptions are n ≥ 2, natural counts and their sum n. Real coordinates suffice because the specified input, matrices and target have real entries.",
+      "nonvacuity": "The tuple n = 5 and (k₀,k₁,k₂) = (1,3,1) meets every hypothesis and identifies a nonempty sector and an actual test coordinate.",
+      "quantifiers": "The equality is asserted for every valid register length and occupation, and therefore at all coordinates of each state.",
+      "scope_and_credit": "Nepomechie and Raveh posed the conjecture in §4.5. The fixed TrureTuring result supplies the later refutation for the displayed circuit.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "f087d1901c8fb8a48172577c6e544cc4d269295d332c06ff94fd691e9579d399",
+  "repository": "lean4human/L4H-20261209-215043-0EA4-NepomechieRavehQutritDickePruning",
+  "reviewer_operation": "site-review-yES2yXougCwu7GEbTEoATaOz1vPIFlxfehbcikxc0M0",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen original statement and its definitions cover the occupation domain, sorted unit input, normalized Dicke output and complete pruned circuit. The seven clauses trace the exact preparation identity to Eqs. (4.24)–(4.28), its state definitions to Eqs. (1.2)–(1.5), and its elementary gates and boundary controls to §§4.1–4.3 and Appendix A. The two published languages express the same domain, ranges and equality. The mathematical proposition is the original positive conjecture with the paper’s displayed order, and the later TrureTuring negation remains a separate proof submission.",
+  "source_digest": "d0b84aba9b3e104073203b080a04814bacd5f5ea7f5753a8d9ebec643c4b4d70",
+  "target_id": "proposition"
+}
